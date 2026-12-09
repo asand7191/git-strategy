@@ -1,6 +1,6 @@
 # Experimental methodology
 
-The assignment focuses on E3–E7. E1 and E2 are optional extensions from M1. The [M2 evidence](evidence/m2/README.md) covers build and correctness checks. Performance experiments and deliberate failure or conflict exercises remain pending. Compare a correct baseline against a focused change on the same data and environment.
+The assignment focuses on E3–E7. E1 and E2 are optional extensions from M1. The [M2 evidence](evidence/m2/README.md) covers build and correctness checks. The [M4 evidence](evidence/m4/README.md) records E3–E5 baselines. Optimization comparisons and deliberate failure or conflict exercises remain pending. Compare a correct baseline against a focused change on the same data and environment.
 
 ## Workload configurations
 
@@ -48,25 +48,25 @@ Record generator version and seed, product distribution and category skew, selec
 - **Experimental configuration** — Compare GIN trigram indexes for the name and description predicates. Evaluate GIN full-text search separately with token-based expected results because it changes matching semantics. [PostgreSQL trigram matching](https://www.postgresql.org/docs/current/pgtrgm.html), [PostgreSQL text search indexes](https://www.postgresql.org/docs/current/textsearch-indexes.html)
 - **Variables and method** — Independent variables are search strategy, dataset size, term selectivity, and concurrency. Compare API latency, statement timing and buffers, throughput, index size, and import write cost. Use identical terms, check short, common, rare, and no-match searches, and compare ordered IDs for substring variants.
 - **Limitations and alternatives** — Very short or common terms can favor a scan. Indexes consume space and write time. Full-text ranking and stemming may be desirable for a future contract. A dedicated search service adds synchronization and operational cost.
-- **Observed results and conclusions** — Pending.
+- **Observed results and conclusions** — M4 measured a full product scan for a selective literal search. The candidate comparison remains pending.
 
 ## E4 — Product filtering
 
 - **Research question and hypothesis** — Can query shape, composite indexes, or cursor pagination improve selective filters and deep page traversal? An index aligned with a frequent filter and sort order may reduce scans and sorting.
 - **Baseline configuration** — Parameterized category, inclusive price and rating predicates, and stable offset pagination with no performance-specific index.
-- **Experimental configuration** — Compare fixed optional predicates with parameterized query shapes containing only active filters. Compare a targeted B-tree on category, price, and ID for price sort. Then compare keyset pagination using the same price/ID order and equivalent traversal.
+- **Experimental configuration** — Compare fixed optional predicates with parameterized query shapes containing only active filters. Compare a targeted B-tree on category ID and product ID for the existing ID order. Then compare keyset pagination using the same order and equivalent traversal.
 - **Variables and method** — Independent variables are query shape, index, pagination method, selectivity, page depth, and workload. Capture plans, estimates, rows visited, buffers, timing, and p95 page latency. Verify equivalent ordered IDs over static data and test exact filter boundaries.
 - **Limitations and alternatives** — Keyset pagination trades arbitrary page jumps for stable navigation. One composite index serves only some filter and sort shapes. Single-column indexes or bitmap scans may be preferable for mixed predicates.
-- **Observed results and conclusions** — Pending.
+- **Observed results and conclusions** — M4 observed an ID-ordered index scan with residual filtering and offset work. The candidate comparison remains pending.
 
 ## E5 — Checkout performance
 
 - **Research question and hypothesis** — Are lock waits, round trips, or connection waits the main drivers of checkout tail latency? Shorter transactions and a pool sized to measured demand may reduce queuing while preserving stock integrity.
 - **Baseline configuration** — One-item transactional checkout with a conditional inventory update, separate order and line writes, and one connection per request. Compare low-contention purchases with purchases concentrated on a few products.
 - **Experimental configuration** — Compare reduced SQL round trips and optional connection reuse in independent trials under the same workload. Keep stock and order writes atomic.
-- **Variables and method** — Independent variables are transaction shape, connection configuration, users, and hot-product ratio. Measure checkout p50/p95/p99, lock and pool waits, throughput, deadlocks, and outcomes. Reset stock and orders each run. Test rollback, price snapshots, and last-unit contention in addition to the load runs.
+- **Variables and method** — Independent variables are transaction shape, connection configuration, users, and hot-product ratio. Measure checkout p50/p95/p99, lock and pool waits, throughput, deadlocks, and outcomes. Start each run with fresh stock and orders or use previously unpurchased products with matched stock in each trial. Test rollback, price snapshots, and last-unit contention in addition to the load runs.
 - **Limitations and alternatives** — Hot rows impose serialization. Increasing pool size may move queues into PostgreSQL. Explicit row locking is an alternative comparison. Optimistic retries can add work under high contention.
-- **Observed results and conclusions** — Pending.
+- **Observed results and conclusions** — M4 recorded lock waits in every ten-client hot-product trial and correct inventory in all trials. The candidate comparison remains pending.
 
 ## E6 — Git collaboration
 
@@ -75,7 +75,7 @@ Record generator version and seed, product distribution and category skew, selec
 - **Experimental configuration** — Use the M3 two-account fork PR for the search regression. If comparing conflict prevention, replay the scripted overlap with earlier synchronization and record resolution effort.
 - **Variables and method** — Independent variables are integration timing, change size, and the regression gate. Run the same scripted changes, log conflicts per PR, files affected, resolution time and attempts, and regression outcomes. Capture PRs, SHAs, and resolution notes. Attribute any real reviewer activity explicitly.
 - **Limitations and alternatives** — The two accounts have one owner, which limits claims about team productivity. Practice effects can bias timing. GitHub Flow and trunk-based integration reduce long-lived branch maintenance but exercise fewer Gitflow paths.
-- **Observed results and conclusions** — Pending.
+- **Observed results and conclusions** — M3 recorded a fork PR, maintainer approval, and merge. See the [M3 evidence](evidence/m3/README.md).
 
 ## E7 — Continuous integration
 
@@ -84,4 +84,4 @@ Record generator version and seed, product distribution and category skew, selec
 - **Experimental configuration** — Use the M2 passing version, then exercise a deliberate failure and correction on a later PR. Compare test status and whether the disposable deployment reaches the smoke check.
 - **Variables and method** — Independent variables are gate configuration and candidate state. Capture commit and run links, job status and time, whether smoke ran, and whether merge protection was actually enforced.
 - **Limitations and alternatives** — Environment protection depends on repository capabilities, and a Compose rehearsal cannot establish hosted availability. Scheduled batch validation lowers per-PR compute at the expense of slower feedback.
-- **Observed results and conclusions** — Pending.
+- **Observed results and conclusions** — M2 and M3 recorded passing runs. The deliberate-failure comparison remains pending.
