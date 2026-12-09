@@ -57,6 +57,16 @@ def test_search_name_description_and_literal_wildcards(client):
         assert client.get("/api/products", params={"q": term}).json()["items"] == []
 
 
+def test_search_rejects_whitespace_only_query(client):
+    default_listing = client.get("/api/products")
+    empty_query = client.get("/api/products", params={"q": ""})
+    assert default_listing.status_code == empty_query.status_code == 200
+    assert default_listing.json() == empty_query.json()
+
+    whitespace_query = client.get("/api/products", params={"q": " \t\n "})
+    assert whitespace_query.status_code == 422
+
+
 def test_inclusive_combined_filters_and_validation(client):
     product = client.get("/api/products").json()["items"][0]
     options = {

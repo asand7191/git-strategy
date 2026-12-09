@@ -76,7 +76,11 @@ def products(
     if min_price is not None and max_price is not None and min_price > max_price:
         raise HTTPException(422, "Minimum price must not exceed maximum price")
 
-    term = q.strip().replace("!", "!!").replace("%", "!%").replace("_", "!_")
+    term = q.strip()
+    if q and not term:
+        raise HTTPException(422, "Search query must contain a non-whitespace character")
+
+    term = term.replace("!", "!!").replace("%", "!%").replace("_", "!_")
     pattern = f"%{term}%" if term else None
     with psycopg.connect(connect_timeout=5, row_factory=dict_row) as conn:
         rows = conn.execute(
