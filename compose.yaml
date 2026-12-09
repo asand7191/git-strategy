@@ -1,0 +1,46 @@
+services:
+  db:
+    image: postgres:17.7-bookworm
+    environment:
+      POSTGRES_USER: catalog
+      POSTGRES_DB: catalog
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env or the environment}
+    volumes:
+      - catalog-data:/var/lib/postgresql/data
+      - ./database/001_init.sql:/docker-entrypoint-initdb.d/001_init.sql:ro
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -h 127.0.0.1 -U catalog -d catalog"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+  app:
+    build:
+      context: .
+      target: backend
+    environment: &database-env
+      PGHOST: db
+      PGDATABASE: catalog
+      PGUSER: catalog
+      PGPASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env or the environment}
+    depends_on: &database-ready
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${APP_PORT:-8000}:8000"
+    healthcheck:
+      test: [CMD, python, -c, "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/api/health', timeout=5).close()"]
+      interval: 2s
+      timeout: 6s
+      retries: 20
+
+  tests:
+    profiles: [test]
+    build:
+      context: .
+      target: tests
+    environment: *database-env
+    depends_on: *database-ready
+
+volumes:
+  catalog-data:

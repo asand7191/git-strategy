@@ -1,0 +1,17 @@
+**
+!backend/
+!backend/*.py
+!backend/requirements.txt
+!frontend/
+!frontend/package*.json
+!frontend/index.html
+!frontend/tsconfig.json
+!frontend/src/
+!frontend/src/**
+!database/
+!database/001_init.sql
+!tests/
+!tests/*.py
+!tests/requirements.txt
+!scripts/
+!scripts/smoke.py

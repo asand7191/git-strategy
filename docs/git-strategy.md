@@ -43,3 +43,11 @@ For a failed deployment, redeploy the last verified artifact if the schema is co
 ## Trade-offs
 
 Gitflow gives staged integration and clear places for experiments, release stabilization, and hotfixes. It adds synchronization work and allows divergence when releases or features stay open too long. GitHub Flow uses short-lived PRs to a single default branch and would simplify a solo project. Trunk-based development favors frequent small integrations and feature flags, reducing divergence while requiring fast, reliable checks and disciplined rollout controls. This lab uses Gitflow to exercise the integration and hotfix paths explicitly. [GitHub Flow](https://docs.github.com/en/get-started/using-github/github-flow)
+
+## M3 two-account workflow
+
+This is a simulated two-developer workflow. The project owner controls both accounts. `asand7191` maintains the upstream repository and authored M2 on `feature/m2-minimal-application`. `andasand` is reserved for a later cross-repository contribution.
+
+After the M2 PR is integrated into `develop`, `andasand` will fork the repository, sync its fork to upstream `develop`, and create a feature branch there. The contribution will reject explicitly supplied whitespace-only `q` values with a 422 response and add a PostgreSQL regression test. Keep absent or empty queries valid and continue trimming useful search terms. The M2 frontend already omits blank input when it builds its query string.
+
+`andasand` will open a cross-repository PR against upstream `develop`. `asand7191` will inspect the diff and Actions results, request corrections if necessary, and merge the verified contribution. Capture the actual review and checks and identify both accounts in the evidence. Fork PRs run the ordinary read-only CI workflow without deployment secrets.

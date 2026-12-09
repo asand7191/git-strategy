@@ -1,0 +1,1771 @@
+{
+  "python": "3.13.8",
+  "platform": "x86_64",
+  "initial_counts": {
+    "products": 10000,
+    "categories": 4,
+    "users": 1,
+    "orders": 0,
+    "order_items": 0
+  },
+  "settings": {
+    "effective_cache_size": "4GB",
+    "max_connections": "100",
+    "server_version": "17.7 (Debian 17.7-3.pgdg12+1)",
+    "shared_buffers": "128MB",
+    "shared_preload_libraries": "",
+    "track_io_timing": "off",
+    "work_mem": "4MB"
+  },
+  "pg_stat_statements_installed": false,
+  "indexes": [
+    "CREATE UNIQUE INDEX categories_name_key ON public.categories USING btree (name)",
+    "CREATE UNIQUE INDEX categories_pkey ON public.categories USING btree (id)",
+    "CREATE UNIQUE INDEX order_items_pkey ON public.order_items USING btree (order_id, product_id)",
+    "CREATE UNIQUE INDEX orders_pkey ON public.orders USING btree (id)",
+    "CREATE UNIQUE INDEX products_pkey ON public.products USING btree (id)",
+    "CREATE UNIQUE INDEX users_handle_key ON public.users USING btree (handle)",
+    "CREATE UNIQUE INDEX users_pkey ON public.users USING btree (id)"
+  ],
+  "category_counts": {
+    "Books": 2459,
+    "Home": 2522,
+    "Outdoors": 2547,
+    "Technology": 2472
+  },
+  "catalog": {
+    "sql": "SELECT p.id, p.name, p.description, c.name AS category,\n       p.price::text AS price, p.rating::text AS rating, p.inventory\nFROM products AS p JOIN categories AS c ON c.id = p.category_id\nWHERE (%(pattern)s::text IS NULL\n       OR p.name ILIKE %(pattern)s ESCAPE '!'\n       OR p.description ILIKE %(pattern)s ESCAPE '!')\n  AND (%(category)s::text IS NULL OR c.name = %(category)s)\n  AND (%(min_price)s::numeric IS NULL OR p.price >= %(min_price)s)\n  AND (%(max_price)s::numeric IS NULL OR p.price <= %(max_price)s)\n  AND (%(min_rating)s::numeric IS NULL OR p.rating >= %(min_rating)s)\nORDER BY p.id\nLIMIT %(limit)s OFFSET %(offset)s",
+    "workloads": {
+      "search": {
+        "params": {
+          "q": "0999",
+          "page": 1,
+          "page_size": 12
+        },
+        "bindings": {
+          "pattern": "%0999%",
+          "category": null,
+          "limit": 13,
+          "offset": 0,
+          "min_price": null,
+          "max_price": null,
+          "min_rating": null
+        },
+        "trials": [
+          {
+            "plan": [
+              "Limit  (cost=302.11..302.12 rows=1 width=136) (actual time=9.876..9.879 rows=11 loops=1)",
+              "  Buffers: shared hit=162",
+              "  ->  Sort  (cost=302.11..302.12 rows=1 width=136) (actual time=9.875..9.876 rows=11 loops=1)",
+              "        Sort Key: p.id",
+              "        Sort Method: quicksort  Memory: 26kB",
+              "        Buffers: shared hit=162",
+              "        ->  Nested Loop  (cost=0.00..302.10 rows=1 width=136) (actual time=1.212..9.866 rows=11 loops=1)",
+              "              Join Filter: (c.id = p.category_id)",
+              "              Rows Removed by Join Filter: 25",
+              "              Buffers: shared hit=162",
+              "              ->  Seq Scan on products p  (cost=0.00..301.00 rows=1 width=85) (actual time=1.204..9.829 rows=11 loops=1)",
+              "                    Filter: ((name ~~* '%0999%'::text) OR (description ~~* '%0999%'::text))",
+              "                    Rows Removed by Filter: 9989",
+              "                    Buffers: shared hit=151",
+              "              ->  Seq Scan on categories c  (cost=0.00..1.04 rows=4 width=15) (actual time=0.001..0.001 rows=3 loops=11)",
+              "                    Buffers: shared hit=11",
+              "Planning:",
+              "  Buffers: shared hit=4",
+              "Planning Time: 0.254 ms",
+              "Execution Time: 9.947 ms"
+            ],
+            "status": 200,
+            "http_ms": 29.48559100013881,
+            "app_ms": 27.51,
+            "returned_ids": [
+              999,
+              9990,
+              9991,
+              9992,
+              9993,
+              9994,
+              9995,
+              9996,
+              9997,
+              9998,
+              9999
+            ],
+            "has_more": false
+          },
+          {
+            "plan": [
+              "Limit  (cost=302.11..302.12 rows=1 width=136) (actual time=10.542..10.546 rows=11 loops=1)",
+              "  Buffers: shared hit=162",
+              "  ->  Sort  (cost=302.11..302.12 rows=1 width=136) (actual time=10.540..10.542 rows=11 loops=1)",
+              "        Sort Key: p.id",
+              "        Sort Method: quicksort  Memory: 26kB",
+              "        Buffers: shared hit=162",
+              "        ->  Nested Loop  (cost=0.00..302.10 rows=1 width=136) (actual time=1.714..10.530 rows=11 loops=1)",
+              "              Join Filter: (c.id = p.category_id)",
+              "              Rows Removed by Join Filter: 25",
+              "              Buffers: shared hit=162",
+              "              ->  Seq Scan on products p  (cost=0.00..301.00 rows=1 width=85) (actual time=1.706..10.462 rows=11 loops=1)",
+              "                    Filter: ((name ~~* '%0999%'::text) OR (description ~~* '%0999%'::text))",
+              "                    Rows Removed by Filter: 9989",
+              "                    Buffers: shared hit=151",
+              "              ->  Seq Scan on categories c  (cost=0.00..1.04 rows=4 width=15) (actual time=0.001..0.001 rows=3 loops=11)",
+              "                    Buffers: shared hit=11",
+              "Planning:",
+              "  Buffers: shared hit=4",
+              "Planning Time: 0.263 ms",
+              "Execution Time: 10.568 ms"
+            ],
+            "status": 200,
+            "http_ms": 26.748574000066583,
+            "app_ms": 24.27,
+            "returned_ids": [
+              999,
+              9990,
+              9991,
+              9992,
+              9993,
+              9994,
+              9995,
+              9996,
+              9997,
+              9998,
+              9999
+            ],
+            "has_more": false
+          },
+          {
+            "plan": [
+              "Limit  (cost=302.11..302.12 rows=1 width=136) (actual time=10.703..10.706 rows=11 loops=1)",
+              "  Buffers: shared hit=162",
+              "  ->  Sort  (cost=302.11..302.12 rows=1 width=136) (actual time=10.702..10.704 rows=11 loops=1)",
+              "        Sort Key: p.id",
+              "        Sort Method: quicksort  Memory: 26kB",
+              "        Buffers: shared hit=162",
+              "        ->  Nested Loop  (cost=0.00..302.10 rows=1 width=136) (actual time=1.180..10.694 rows=11 loops=1)",
+              "              Join Filter: (c.id = p.category_id)",
+              "              Rows Removed by Join Filter: 25",
+              "              Buffers: shared hit=162",
+              "              ->  Seq Scan on products p  (cost=0.00..301.00 rows=1 width=85) (actual time=1.172..10.657 rows=11 loops=1)",
+              "                    Filter: ((name ~~* '%0999%'::text) OR (description ~~* '%0999%'::text))",
+              "                    Rows Removed by Filter: 9989",
+              "                    Buffers: shared hit=151",
+              "              ->  Seq Scan on categories c  (cost=0.00..1.04 rows=4 width=15) (actual time=0.001..0.001 rows=3 loops=11)",
+              "                    Buffers: shared hit=11",
+              "Planning:",
+              "  Buffers: shared hit=4",
+              "Planning Time: 0.263 ms",
+              "Execution Time: 10.727 ms"
+            ],
+            "status": 200,
+            "http_ms": 26.816360999873723,
+            "app_ms": 24.83,
+            "returned_ids": [
+              999,
+              9990,
+              9991,
+              9992,
+              9993,
+              9994,
+              9995,
+              9996,
+              9997,
+              9998,
+              9999
+            ],
+            "has_more": false
+          }
+        ]
+      },
+      "filters": {
+        "params": {
+          "category": "Technology",
+          "min_price": "100.00",
+          "max_price": "200.00",
+          "min_rating": "4.00",
+          "page": 4,
+          "page_size": 12
+        },
+        "bindings": {
+          "pattern": null,
+          "category": "Technology",
+          "limit": 13,
+          "offset": 36,
+          "min_price": "100.00",
+          "max_price": "200.00",
+          "min_rating": "4.00"
+        },
+        "trials": [
+          {
+            "plan": [
+              "Limit  (cost=146.82..199.74 rows=13 width=136) (actual time=1.239..1.394 rows=13 loops=1)",
+              "  Buffers: shared hit=77",
+              "  ->  Nested Loop  (cost=0.29..509.10 rows=125 width=136) (actual time=0.028..1.390 rows=49 loops=1)",
+              "        Join Filter: (c.id = p.category_id)",
+              "        Rows Removed by Join Filter: 171",
+              "        Buffers: shared hit=77",
+              "        ->  Index Scan using products_pkey on products p  (cost=0.29..499.29 rows=501 width=85) (actual time=0.017..1.290 rows=220 loops=1)",
+              "              Filter: ((price >= 100.00) AND (price <= 200.00) AND (rating >= 4.00))",
+              "              Rows Removed by Filter: 3924",
+              "              Buffers: shared hit=76",
+              "        ->  Materialize  (cost=0.00..1.05 rows=1 width=15) (actual time=0.000..0.000 rows=1 loops=220)",
+              "              Buffers: shared hit=1",
+              "              ->  Seq Scan on categories c  (cost=0.00..1.05 rows=1 width=15) (actual time=0.007..0.007 rows=1 loops=1)",
+              "                    Filter: (name = 'Technology'::text)",
+              "                    Rows Removed by Filter: 3",
+              "                    Buffers: shared hit=1",
+              "Planning:",
+              "  Buffers: shared hit=4",
+              "Planning Time: 0.190 ms",
+              "Execution Time: 1.434 ms"
+            ],
+            "status": 200,
+            "http_ms": 14.418391999697633,
+            "app_ms": 12.62,
+            "returned_ids": [
+              3490,
+              3551,
+              3637,
+              3674,
+              3724,
+              3757,
+              3811,
+              3836,
+              3868,
+              3881,
+              3968,
+              4137
+            ],
+            "has_more": true
+          },
+          {
+            "plan": [
+              "Limit  (cost=146.82..199.74 rows=13 width=136) (actual time=0.677..0.835 rows=13 loops=1)",
+              "  Buffers: shared hit=77",
+              "  ->  Nested Loop  (cost=0.29..509.10 rows=125 width=136) (actual time=0.020..0.832 rows=49 loops=1)",
+              "        Join Filter: (c.id = p.category_id)",
+              "        Rows Removed by Join Filter: 171",
+              "        Buffers: shared hit=77",
+              "        ->  Index Scan using products_pkey on products p  (cost=0.29..499.29 rows=501 width=85) (actual time=0.011..0.765 rows=220 loops=1)",
+              "              Filter: ((price >= 100.00) AND (price <= 200.00) AND (rating >= 4.00))",
+              "              Rows Removed by Filter: 3924",
+              "              Buffers: shared hit=76",
+              "        ->  Materialize  (cost=0.00..1.05 rows=1 width=15) (actual time=0.000..0.000 rows=1 loops=220)",
+              "              Buffers: shared hit=1",
+              "              ->  Seq Scan on categories c  (cost=0.00..1.05 rows=1 width=15) (actual time=0.005..0.006 rows=1 loops=1)",
+              "                    Filter: (name = 'Technology'::text)",
+              "                    Rows Removed by Filter: 3",
+              "                    Buffers: shared hit=1",
+              "Planning:",
+              "  Buffers: shared hit=4",
+              "Planning Time: 0.152 ms",
+              "Execution Time: 0.850 ms"
+            ],
+            "status": 200,
+            "http_ms": 16.276355999707448,
+            "app_ms": 14.27,
+            "returned_ids": [
+              3490,
+              3551,
+              3637,
+              3674,
+              3724,
+              3757,
+              3811,
+              3836,
+              3868,
+              3881,
+              3968,
+              4137
+            ],
+            "has_more": true
+          },
+          {
+            "plan": [
+              "Limit  (cost=146.82..199.74 rows=13 width=136) (actual time=0.949..1.077 rows=13 loops=1)",
+              "  Buffers: shared hit=77",
+              "  ->  Nested Loop  (cost=0.29..509.10 rows=125 width=136) (actual time=0.093..1.073 rows=49 loops=1)",
+              "        Join Filter: (c.id = p.category_id)",
+              "        Rows Removed by Join Filter: 171",
+              "        Buffers: shared hit=77",
+              "        ->  Index Scan using products_pkey on products p  (cost=0.29..499.29 rows=501 width=85) (actual time=0.080..0.991 rows=220 loops=1)",
+              "              Filter: ((price >= 100.00) AND (price <= 200.00) AND (rating >= 4.00))",
+              "              Rows Removed by Filter: 3924",
+              "              Buffers: shared hit=76",
+              "        ->  Materialize  (cost=0.00..1.05 rows=1 width=15) (actual time=0.000..0.000 rows=1 loops=220)",
+              "              Buffers: shared hit=1",
+              "              ->  Seq Scan on categories c  (cost=0.00..1.05 rows=1 width=15) (actual time=0.008..0.009 rows=1 loops=1)",
+              "                    Filter: (name = 'Technology'::text)",
+              "                    Rows Removed by Filter: 3",
+              "                    Buffers: shared hit=1",
+              "Planning:",
+              "  Buffers: shared hit=4",
+              "Planning Time: 0.216 ms",
+              "Execution Time: 1.098 ms"
+            ],
+            "status": 200,
+            "http_ms": 13.19286399984776,
+            "app_ms": 11.49,
+            "returned_ids": [
+              3490,
+              3551,
+              3637,
+              3674,
+              3724,
+              3757,
+              3811,
+              3836,
+              3868,
+              3881,
+              3968,
+              4137
+            ],
+            "has_more": true
+          }
+        ]
+      }
+    }
+  },
+  "checkout_warmup_product": 24,
+  "checkout": [
+    {
+      "product_id": 45,
+      "clients": 1,
+      "requests": [
+        {
+          "status": 201,
+          "http_ms": 19.879425999988598,
+          "app_ms": 16.74,
+          "order_id": 2,
+          "remaining": 29
+        },
+        {
+          "status": 201,
+          "http_ms": 22.901890000412095,
+          "app_ms": 15.39,
+          "order_id": 3,
+          "remaining": 28
+        },
+        {
+          "status": 201,
+          "http_ms": 14.291752000190172,
+          "app_ms": 11.95,
+          "order_id": 4,
+          "remaining": 27
+        },
+        {
+          "status": 201,
+          "http_ms": 19.510329999775422,
+          "app_ms": 17.63,
+          "order_id": 5,
+          "remaining": 26
+        },
+        {
+          "status": 201,
+          "http_ms": 14.084559000366426,
+          "app_ms": 11.95,
+          "order_id": 6,
+          "remaining": 25
+        },
+        {
+          "status": 201,
+          "http_ms": 20.20001700020657,
+          "app_ms": 18.16,
+          "order_id": 7,
+          "remaining": 24
+        },
+        {
+          "status": 201,
+          "http_ms": 14.08352599992213,
+          "app_ms": 11.8,
+          "order_id": 8,
+          "remaining": 23
+        },
+        {
+          "status": 201,
+          "http_ms": 19.80523699967307,
+          "app_ms": 15.99,
+          "order_id": 9,
+          "remaining": 22
+        },
+        {
+          "status": 201,
+          "http_ms": 13.754562000031001,
+          "app_ms": 11.59,
+          "order_id": 10,
+          "remaining": 21
+        },
+        {
+          "status": 201,
+          "http_ms": 18.53382999979658,
+          "app_ms": 14.27,
+          "order_id": 11,
+          "remaining": 20
+        }
+      ],
+      "successes": 10,
+      "errors": 0,
+      "median_http_ms": 19.022079999786,
+      "wall_ms": 178.80085400020107,
+      "activity": {
+        "samples": 29,
+        "max_active_updates": 1,
+        "lock_samples": []
+      },
+      "initial_stock": 30,
+      "final_stock": 20,
+      "orders": 10,
+      "lines": 10,
+      "units": 10,
+      "price_snapshots_match": true,
+      "consistent": true
+    },
+    {
+      "product_id": 120,
+      "clients": 10,
+      "requests": [
+        {
+          "status": 201,
+          "http_ms": 109.95386600006896,
+          "app_ms": 103.19,
+          "order_id": 13,
+          "remaining": 28
+        },
+        {
+          "status": 201,
+          "http_ms": 216.45698599968455,
+          "app_ms": 202.55,
+          "order_id": 21,
+          "remaining": 20
+        },
+        {
+          "status": 201,
+          "http_ms": 178.33870000004026,
+          "app_ms": 167.73,
+          "order_id": 18,
+          "remaining": 23
+        },
+        {
+          "status": 201,
+          "http_ms": 191.83993100023145,
+          "app_ms": 178.95,
+          "order_id": 19,
+          "remaining": 22
+        },
+        {
+          "status": 201,
+          "http_ms": 152.03412599976218,
+          "app_ms": 143.42,
+          "order_id": 16,
+          "remaining": 25
+        },
+        {
+          "status": 201,
+          "http_ms": 136.52447899994513,
+          "app_ms": 122.13,
+          "order_id": 14,
+          "remaining": 27
+        },
+        {
+          "status": 201,
+          "http_ms": 167.1990499999083,
+          "app_ms": 154.54,
+          "order_id": 17,
+          "remaining": 24
+        },
+        {
+          "status": 201,
+          "http_ms": 145.49222100004044,
+          "app_ms": 137.6,
+          "order_id": 15,
+          "remaining": 26
+        },
+        {
+          "status": 201,
+          "http_ms": 85.47988999998779,
+          "app_ms": 72.36,
+          "order_id": 12,
+          "remaining": 29
+        },
+        {
+          "status": 201,
+          "http_ms": 207.42986799996288,
+          "app_ms": 183.34,
+          "order_id": 20,
+          "remaining": 21
+        }
+      ],
+      "successes": 10,
+      "errors": 0,
+      "median_http_ms": 159.61658799983525,
+      "wall_ms": 220.57020000011107,
+      "activity": {
+        "samples": 25,
+        "max_active_updates": 3,
+        "lock_samples": [
+          {
+            "sample": 13,
+            "active_updates": 1,
+            "waits": [
+              {
+                "wait_type": "Lock",
+                "event": "transactionid",
+                "lock_type": "transactionid",
+                "mode": "ShareLock",
+                "blockers": 1
+              }
+            ]
+          },
+          {
+            "sample": 14,
+            "active_updates": 1,
+            "waits": [
+              {
+                "wait_type": "Lock",
+                "event": "transactionid",
+                "lock_type": "transactionid",
+                "mode": "ShareLock",
+                "blockers": 1
+              }
+            ]
+          },
+          {
+            "sample": 15,
+            "active_updates": 3,
+            "waits": [
+              {
+                "wait_type": null,
+                "event": null,
+                "lock_type": "tuple",
+                "mode": "ExclusiveLock",
+                "blockers": 1
+              },
+              {
+                "wait_type": "Lock",
+                "event": "transactionid",
+                "lock_type": "transactionid",
+                "mode": "ShareLock",
+                "blockers": 1
+              },
+              {
+                "wait_type": "Lock",
+                "event": "transactionid",
+                "lock_type": null,
+                "mode": null,
+                "blockers": 0
+              }
+            ]
+          },
+          {
+            "sample": 16,
+            "active_updates": 2,
+            "waits": [
+              {
+                "wait_type": "Lock",
+                "event": "transactionid",
+                "lock_type": "transactionid",
+                "mode": "ShareLock",
+                "blockers": 1
+              },
+              {
+                "wait_type": "Lock",
+                "event": "transactionid",
+                "lock_type": "transactionid",
+                "mode": "ShareLock",
+                "blockers": 1
+              }
+            ]
+          },
+          {
+            "sample": 17,
+            "active_updates": 1,
+            "waits": [
+              {
+                "wait_type": "Lock",
+                "event": "transactionid",
+                "lock_type": null,
+                "mode": null,
+                "blockers": 0
+              }
+            ]
+          },
+          {
+            "sample": 18,
+            "active_updates": 2,
+            "waits": [
+              {
+                "wait_type": "Lock",
+                "event": "transactionid",
+                "lock_type": "transactionid",
+                "mode": "ShareLock",
+                "blockers": 1
+              }
+            ]
+          },
+          {
+            "sample": 19,
+            "active_updates": 2,
+            "waits": [
+              {
+                "wait_type": "Lock",
+                "event": "transactionid",
+                "lock_type": "transactionid",
+                "mode": "ShareLock",
+                "blockers": 1
+              },
+              {
+                "wait_type": "Lock",
+                "event": "transactionid",
+                "lock_type": "transactionid",
+                "mode": "ShareLock",
+                "blockers": 1
+              }
+            ]
+          },
+          {
+            "sample": 20,
+            "active_updates": 3,
+            "waits": [
+              {
+                "wait_type": "Lock",
+                "event": "transactionid",
+                "lock_type": "transactionid",
+                "mode": "ShareLock",
+                "blockers": 1
+              },
+              {
+                "wait_type": "Lock",
+                "event": "transactionid",
+                "lock_type": "transactionid",
+                "mode": "ShareLock",
+                "blockers": 1
+              }
+            ]
+          },
+          {
+            "sample": 21,
+            "active_updates": 2,
+            "waits": [
+              {
+                "wait_type": "Lock",
+                "event": "transactionid",
+                "lock_type": "transactionid",
+                "mode": "ShareLock",
+                "blockers": 1
+              },
+              {
+                "wait_type": "Lock",
+                "event": "transactionid",
+                "lock_type": "transactionid",
+                "mode": "ShareLock",
+                "blockers": 1
+              }
+            ]
+          },
+          {
+            "sample": 22,
+            "active_updates": 1,
+            "waits": [
+              {
+                "wait_type": "Lock",
+                "event": "transactionid",
+                "lock_type": "transactionid",
+                "mode": "ShareLock",
+                "blockers": 1
+              }
+            ]
+          }
+        ]
+      },
+      "initial_stock": 30,
+      "final_stock": 20,
+      "orders": 10,
+      "lines": 10,
+      "units": 10,
+      "price_snapshots_match": true,
+      "consistent": true
+    },
+    {
+      "product_id": 318,
+      "clients": 10,
+      "requests": [
+        {
+          "status": 201,
+          "http_ms": 421.9502219998503,
+          "app_ms": 393.94,
+          "order_id": 27,
+          "remaining": 24
+        },
+        {
+          "status": 201,
+          "http_ms": 372.4111589999666,
+          "app_ms": 328.55,
+          "order_id": 24,
+          "remaining": 27
+        },
+        {
+          "status": 201,
+          "http_ms": 449.56915300008404,
+          "app_ms": 439.28,
+          "order_id": 29,
+          "remaining": 22
+        },
+        {
+          "status": 201,
+          "http_ms": 387.6566819999425,
+          "app_ms": 358.59,
+          "order_id": 25,
+          "remaining": 26
+        },
+        {
+          "status": 201,
+          "http_ms": 410.9592159998101,
+          "app_ms": 383.38,
+          "order_id": 26,
+          "remaining": 25
+        },
+        {
+          "status": 201,
+          "http_ms": 441.36399199987864,
+          "app_ms": 419.1,
+          "order_id": 30,
+          "remaining": 21
+        },
+        {
+          "status": 201,
+          "http_ms": 348.6288889998832,
+          "app_ms": 316.75,
+          "order_id": 23,
+          "remaining": 28
+        },
+        {
+          "status": 201,
+          "http_ms": 321.59175600008894,
+          "app_ms": 237.93,
+          "order_id": 22,
+          "remaining": 29
+        },
+        {
+          "status": 201,
+          "http_ms": 431.1907239998618,
+          "app_ms": 406.67,
+          "order_id": 28,
+          "remaining": 23
+        },
+        {
+          "status": 201,
+          "http_ms": 474.6853189999456,
+          "app_ms": 436.68,
+          "order_id": 31,
+          "remaining": 20
+        }
+      ],
+      "successes": 10,
+      "errors": 0,
+      "median_http_ms": 416.4547189998302,
+      "wall_ms": 491.0320150002008,
+      "activity": {
+        "samples": 37,
+        "max_active_updates": 7,
+        "lock_samples": [
+          {
+            "sample": 18,
+            "active_updates": 1,
+            "waits": [
+              {
+                "wait_type": "Lock",
+                "event": "transactionid",
+                "lock_type": "transactionid",
+                "mode": "ShareLock",
+                "blockers": 1
+              }
+            ]
+          },
+          {
+            "sample": 19,
+            "active_updates": 2,
+            "waits": [
+              {
+                "wait_type": "Lock",
+                "event": "transactionid",
+                "lock_type": "transactionid",
+                "mode": "ShareLock",
+                "blockers": 1
+              }
+            ]
+          },
+          {
+            "sample": 20,
+            "active_updates": 3,
+            "waits": [
+              {
+                "wait_type": "Lock",
+                "event": "transactionid",
+                "lock_type": "transactionid",
+                "mode": "ShareLock",
+                "blockers": 1
+              }
+            ]
+          },
+          {
+            "sample": 21,
+            "active_updates": 3,
+            "waits": [
+              {
+                "wait_type": "Lock",
+                "event": "tuple",
+                "lock_type": "tuple",
+                "mode": "ExclusiveLock",
+                "blockers": 1
+              },
+              {
+                "wait_type": "Lock",
+                "event": "transactionid",
+                "lock_type": "transactionid",
+                "mode": "ShareLock",
+                "blockers": 1
+              },
+              {
+                "wait_type": "Lock",
+                "event": "transactionid",
+                "lock_type": "transactionid",
+                "mode": "ShareLock",
+                "blockers": 1
+              }
+            ]
+          },
+          {
+            "sample": 22,
+            "active_updates": 3,
+            "waits": [
+              {
+                "wait_type": "Lock",
+                "event": "tuple",
+                "lock_type": "tuple",
+                "mode": "ExclusiveLock",
+                "blockers": 1
+              },
+              {
+                "wait_type": "Lock",
+                "event": "transactionid",
+                "lock_type": "transactionid",
+                "mode": "ShareLock",
+                "blockers": 1
+              },
+              {
+                "wait_type": "Lock",
+                "event": "transactionid",
+                "lock_type": "transactionid",
+                "mode": "ShareLock",
+                "blockers": 1
+              }
+            ]
+          },
+          {
+            "sample": 23,
+            "active_updates": 3,
+            "waits": [
+              {
+                "wait_type": "Lock",
+                "event": "tuple",
+                "lock_type": "tuple",
+                "mode": "ExclusiveLock",
+                "blockers": 1
+              },
+              {
+                "wait_type": "Lock",
+                "event": "transactionid",
+                "lock_type": "transactionid",
+                "mode": "ShareLock",
+                "blockers": 1
+              },
+              {
+                "wait_type": "Lock",
+                "event": "transactionid",
+                "lock_type": "transactionid",
+                "mode": "ShareLock",
+                "blockers": 1
+              }
+            ]
+          },
+          {
+            "sample": 24,
+            "active_updates": 7,
+            "waits": [
+              {
+                "wait_type": "Lock",
+                "event": "tuple",
+                "lock_type": "transactionid",
+                "mode": "ShareLock",
+                "blockers": 1
+              },
+              {
+                "wait_type": null,
+                "event": null,
+                "lock_type": "transactionid",
+                "mode": "ShareLock",
+                "blockers": 1
+              },
+              {
+                "wait_type": "Lock",
+                "event": "transactionid",
+                "lock_type": "transactionid",
+                "mode": "ShareLock",
+                "blockers": 1
+              }
+            ]
+          },
+          {
+            "sample": 25,
+            "active_updates": 6,
+            "waits": [
+              {
+                "wait_type": "Lock",
+                "event": "transactionid",
+                "lock_type": "transactionid",
+                "mode": "ShareLock",
+                "blockers": 1
+              },
+              {
+                "wait_type": "Lock",
+                "event": "transactionid",
+                "lock_type": "transactionid",
+                "mode": "ShareLock",
+                "blockers": 1
+              },
+              {
+                "wait_type": "Lock",
+                "event": "transactionid",
+                "lock_type": "transactionid",
+                "mode": "ShareLock",
+                "blockers": 1
+              },
+              {
+                "wait_type": "Lock",
+                "event": "transactionid",
+                "lock_type": "transactionid",
+                "mode": "ShareLock",
+                "blockers": 1
+              },
+              {
+                "wait_type": "Lock",
+                "event": "transactionid",
+                "lock_type": "transactionid",
+                "mode": "ShareLock",
+                "blockers": 1
+              },
+              {
+                "wait_type": "Lock",
+                "event": "transactionid",
+                "lock_type": "transactionid",
+                "mode": "ShareLock",
+                "blockers": 1
+              }
+            ]
+          },
+          {
+            "sample": 26,
+            "active_updates": 6,
+            "waits": [
+              {
+                "wait_type": "Lock",
+                "event": "transactionid",
+                "lock_type": "transactionid",
+                "mode": "ShareLock",
+                "blockers": 1
+              },
+              {
+                "wait_type": "Lock",
+                "event": "transactionid",
+                "lock_type": "transactionid",
+                "mode": "ShareLock",
+                "blockers": 1
+              },
+              {
+                "wait_type": "Lock",
+                "event": "transactionid",
+                "lock_type": "transactionid",
+                "mode": "ShareLock",
+                "blockers": 1
+              },
+              {
+                "wait_type": "Lock",
+                "event": "transactionid",
+                "lock_type": "transactionid",
+                "mode": "ShareLock",
+                "blockers": 1
+              },
+              {
+                "wait_type": "Lock",
+                "event": "transactionid",
+                "lock_type": "transactionid",
+                "mode": "ShareLock",
+                "blockers": 1
+              },
+              {
+                "wait_type": "Lock",
+                "event": "transactionid",
+                "lock_type": "transactionid",
+                "mode": "ShareLock",
+                "blockers": 1
+              }
+            ]
+          },
+          {
+            "sample": 27,
+            "active_updates": 5,
+            "waits": [
+              {
+                "wait_type": "Lock",
+                "event": "transactionid",
+                "lock_type": "transactionid",
+                "mode": "ShareLock",
+                "blockers": 1
+              },
+              {
+                "wait_type": "Lock",
+                "event": "transactionid",
+                "lock_type": "transactionid",
+                "mode": "ShareLock",
+                "blockers": 1
+              },
+              {
+                "wait_type": "Lock",
+                "event": "transactionid",
+                "lock_type": "transactionid",
+                "mode": "ShareLock",
+                "blockers": 1
+              },
+              {
+                "wait_type": "Lock",
+                "event": "transactionid",
+                "lock_type": null,
+                "mode": null,
+                "blockers": 0
+              },
+              {
+                "wait_type": "Lock",
+                "event": "transactionid",
+                "lock_type": null,
+                "mode": null,
+                "blockers": 0
+              }
+            ]
+          },
+          {
+            "sample": 28,
+            "active_updates": 5,
+            "waits": [
+              {
+                "wait_type": "Lock",
+                "event": "transactionid",
+                "lock_type": "transactionid",
+                "mode": "ShareLock",
+                "blockers": 1
+              },
+              {
+                "wait_type": "Lock",
+                "event": "transactionid",
+                "lock_type": "transactionid",
+                "mode": "ShareLock",
+                "blockers": 1
+              },
+              {
+                "wait_type": "Lock",
+                "event": "transactionid",
+                "lock_type": "transactionid",
+                "mode": "ShareLock",
+                "blockers": 1
+              },
+              {
+                "wait_type": "Lock",
+                "event": "transactionid",
+                "lock_type": "transactionid",
+                "mode": "ShareLock",
+                "blockers": 1
+              },
+              {
+                "wait_type": "Lock",
+                "event": "transactionid",
+                "lock_type": "transactionid",
+                "mode": "ShareLock",
+                "blockers": 1
+              }
+            ]
+          },
+          {
+            "sample": 29,
+            "active_updates": 4,
+            "waits": [
+              {
+                "wait_type": "Lock",
+                "event": "transactionid",
+                "lock_type": "transactionid",
+                "mode": "ShareLock",
+                "blockers": 1
+              },
+              {
+                "wait_type": "Lock",
+                "event": "transactionid",
+                "lock_type": "transactionid",
+                "mode": "ShareLock",
+                "blockers": 1
+              },
+              {
+                "wait_type": "Lock",
+                "event": "transactionid",
+                "lock_type": "transactionid",
+                "mode": "ShareLock",
+                "blockers": 1
+              },
+              {
+                "wait_type": "Lock",
+                "event": "transactionid",
+                "lock_type": "transactionid",
+                "mode": "ShareLock",
+                "blockers": 1
+              }
+            ]
+          },
+          {
+            "sample": 30,
+            "active_updates": 4,
+            "waits": [
+              {
+                "wait_type": "Lock",
+                "event": "transactionid",
+                "lock_type": "transactionid",
+                "mode": "ShareLock",
+                "blockers": 1
+              },
+              {
+                "wait_type": "Lock",
+                "event": "transactionid",
+                "lock_type": "transactionid",
+                "mode": "ShareLock",
+                "blockers": 1
+              },
+              {
+                "wait_type": "Lock",
+                "event": "transactionid",
+                "lock_type": "transactionid",
+                "mode": "ShareLock",
+                "blockers": 1
+              },
+              {
+                "wait_type": "Lock",
+                "event": "transactionid",
+                "lock_type": "transactionid",
+                "mode": "ShareLock",
+                "blockers": 1
+              }
+            ]
+          },
+          {
+            "sample": 31,
+            "active_updates": 3,
+            "waits": [
+              {
+                "wait_type": "Lock",
+                "event": "transactionid",
+                "lock_type": "transactionid",
+                "mode": "ShareLock",
+                "blockers": 1
+              },
+              {
+                "wait_type": "Lock",
+                "event": "transactionid",
+                "lock_type": "transactionid",
+                "mode": "ShareLock",
+                "blockers": 1
+              },
+              {
+                "wait_type": "Lock",
+                "event": "transactionid",
+                "lock_type": "transactionid",
+                "mode": "ShareLock",
+                "blockers": 1
+              }
+            ]
+          },
+          {
+            "sample": 32,
+            "active_updates": 2,
+            "waits": [
+              {
+                "wait_type": "Lock",
+                "event": "tuple",
+                "lock_type": "tuple",
+                "mode": "ExclusiveLock",
+                "blockers": 1
+              },
+              {
+                "wait_type": "Lock",
+                "event": "transactionid",
+                "lock_type": "transactionid",
+                "mode": "ShareLock",
+                "blockers": 1
+              }
+            ]
+          },
+          {
+            "sample": 33,
+            "active_updates": 1,
+            "waits": [
+              {
+                "wait_type": "Lock",
+                "event": "transactionid",
+                "lock_type": "transactionid",
+                "mode": "ShareLock",
+                "blockers": 1
+              }
+            ]
+          }
+        ]
+      },
+      "initial_stock": 30,
+      "final_stock": 20,
+      "orders": 10,
+      "lines": 10,
+      "units": 10,
+      "price_snapshots_match": true,
+      "consistent": true
+    },
+    {
+      "product_id": 394,
+      "clients": 1,
+      "requests": [
+        {
+          "status": 201,
+          "http_ms": 39.875484999811306,
+          "app_ms": 35.82,
+          "order_id": 32,
+          "remaining": 29
+        },
+        {
+          "status": 201,
+          "http_ms": 33.33083500001521,
+          "app_ms": 27.8,
+          "order_id": 33,
+          "remaining": 28
+        },
+        {
+          "status": 201,
+          "http_ms": 42.05153500015513,
+          "app_ms": 38.41,
+          "order_id": 34,
+          "remaining": 27
+        },
+        {
+          "status": 201,
+          "http_ms": 27.578532000006817,
+          "app_ms": 21.2,
+          "order_id": 35,
+          "remaining": 26
+        },
+        {
+          "status": 201,
+          "http_ms": 23.24757199994565,
+          "app_ms": 18.31,
+          "order_id": 36,
+          "remaining": 25
+        },
+        {
+          "status": 201,
+          "http_ms": 29.02498099956574,
+          "app_ms": 20.54,
+          "order_id": 37,
+          "remaining": 24
+        },
+        {
+          "status": 201,
+          "http_ms": 32.74703499982934,
+          "app_ms": 25.9,
+          "order_id": 38,
+          "remaining": 23
+        },
+        {
+          "status": 201,
+          "http_ms": 30.715445000168984,
+          "app_ms": 24.74,
+          "order_id": 39,
+          "remaining": 22
+        },
+        {
+          "status": 201,
+          "http_ms": 32.784574999823235,
+          "app_ms": 26.99,
+          "order_id": 40,
+          "remaining": 21
+        },
+        {
+          "status": 201,
+          "http_ms": 50.60307900021144,
+          "app_ms": 43.61,
+          "order_id": 41,
+          "remaining": 20
+        }
+      ],
+      "successes": 10,
+      "errors": 0,
+      "median_http_ms": 32.76580499982629,
+      "wall_ms": 344.9304480000137,
+      "activity": {
+        "samples": 46,
+        "max_active_updates": 1,
+        "lock_samples": []
+      },
+      "initial_stock": 30,
+      "final_stock": 20,
+      "orders": 10,
+      "lines": 10,
+      "units": 10,
+      "price_snapshots_match": true,
+      "consistent": true
+    },
+    {
+      "product_id": 739,
+      "clients": 1,
+      "requests": [
+        {
+          "status": 201,
+          "http_ms": 61.662411999805045,
+          "app_ms": 55.27,
+          "order_id": 42,
+          "remaining": 29
+        },
+        {
+          "status": 201,
+          "http_ms": 27.85163199996532,
+          "app_ms": 22.73,
+          "order_id": 43,
+          "remaining": 28
+        },
+        {
+          "status": 201,
+          "http_ms": 24.44030800006658,
+          "app_ms": 21.06,
+          "order_id": 44,
+          "remaining": 27
+        },
+        {
+          "status": 201,
+          "http_ms": 57.187501000043994,
+          "app_ms": 51.13,
+          "order_id": 45,
+          "remaining": 26
+        },
+        {
+          "status": 201,
+          "http_ms": 27.198895000310586,
+          "app_ms": 23.94,
+          "order_id": 46,
+          "remaining": 25
+        },
+        {
+          "status": 201,
+          "http_ms": 23.21339899981467,
+          "app_ms": 21.08,
+          "order_id": 47,
+          "remaining": 24
+        },
+        {
+          "status": 201,
+          "http_ms": 19.053386999985378,
+          "app_ms": 17.29,
+          "order_id": 48,
+          "remaining": 23
+        },
+        {
+          "status": 201,
+          "http_ms": 18.04447699987577,
+          "app_ms": 14.19,
+          "order_id": 49,
+          "remaining": 22
+        },
+        {
+          "status": 201,
+          "http_ms": 16.31346600015604,
+          "app_ms": 13.86,
+          "order_id": 50,
+          "remaining": 21
+        },
+        {
+          "status": 201,
+          "http_ms": 19.541918999948393,
+          "app_ms": 17.91,
+          "order_id": 51,
+          "remaining": 20
+        }
+      ],
+      "successes": 10,
+      "errors": 0,
+      "median_http_ms": 23.826853499940626,
+      "wall_ms": 297.6139509996756,
+      "activity": {
+        "samples": 37,
+        "max_active_updates": 1,
+        "lock_samples": []
+      },
+      "initial_stock": 30,
+      "final_stock": 20,
+      "orders": 10,
+      "lines": 10,
+      "units": 10,
+      "price_snapshots_match": true,
+      "consistent": true
+    },
+    {
+      "product_id": 796,
+      "clients": 10,
+      "requests": [
+        {
+          "status": 201,
+          "http_ms": 131.6692539999167,
+          "app_ms": 124.23,
+          "order_id": 58,
+          "remaining": 23
+        },
+        {
+          "status": 201,
+          "http_ms": 135.14707000013004,
+          "app_ms": 133.68,
+          "order_id": 59,
+          "remaining": 22
+        },
+        {
+          "status": 201,
+          "http_ms": 95.99668900000324,
+          "app_ms": 89.59,
+          "order_id": 53,
+          "remaining": 28
+        },
+        {
+          "status": 201,
+          "http_ms": 84.36646100017242,
+          "app_ms": 73.97,
+          "order_id": 52,
+          "remaining": 29
+        },
+        {
+          "status": 201,
+          "http_ms": 115.37160599982599,
+          "app_ms": 109.55,
+          "order_id": 56,
+          "remaining": 25
+        },
+        {
+          "status": 201,
+          "http_ms": 102.99348299986377,
+          "app_ms": 95.54,
+          "order_id": 54,
+          "remaining": 27
+        },
+        {
+          "status": 201,
+          "http_ms": 142.630932999964,
+          "app_ms": 136.56,
+          "order_id": 60,
+          "remaining": 21
+        },
+        {
+          "status": 201,
+          "http_ms": 111.81794599997374,
+          "app_ms": 103.09,
+          "order_id": 55,
+          "remaining": 26
+        },
+        {
+          "status": 201,
+          "http_ms": 144.64876800002457,
+          "app_ms": 138.83,
+          "order_id": 61,
+          "remaining": 20
+        },
+        {
+          "status": 201,
+          "http_ms": 127.26854199991067,
+          "app_ms": 119.62,
+          "order_id": 57,
+          "remaining": 24
+        }
+      ],
+      "successes": 10,
+      "errors": 0,
+      "median_http_ms": 121.32007399986833,
+      "wall_ms": 149.32883000028596,
+      "activity": {
+        "samples": 19,
+        "max_active_updates": 6,
+        "lock_samples": [
+          {
+            "sample": 8,
+            "active_updates": 1,
+            "waits": [
+              {
+                "wait_type": "Lock",
+                "event": "transactionid",
+                "lock_type": "transactionid",
+                "mode": "ShareLock",
+                "blockers": 1
+              }
+            ]
+          },
+          {
+            "sample": 9,
+            "active_updates": 1,
+            "waits": [
+              {
+                "wait_type": "Lock",
+                "event": "transactionid",
+                "lock_type": "transactionid",
+                "mode": "ShareLock",
+                "blockers": 1
+              }
+            ]
+          },
+          {
+            "sample": 10,
+            "active_updates": 3,
+            "waits": [
+              {
+                "wait_type": "Lock",
+                "event": "transactionid",
+                "lock_type": "transactionid",
+                "mode": "ShareLock",
+                "blockers": 1
+              }
+            ]
+          },
+          {
+            "sample": 11,
+            "active_updates": 3,
+            "waits": [
+              {
+                "wait_type": "Lock",
+                "event": "transactionid",
+                "lock_type": "transactionid",
+                "mode": "ShareLock",
+                "blockers": 1
+              },
+              {
+                "wait_type": "Lock",
+                "event": "tuple",
+                "lock_type": "tuple",
+                "mode": "ExclusiveLock",
+                "blockers": 1
+              },
+              {
+                "wait_type": "Lock",
+                "event": "transactionid",
+                "lock_type": "transactionid",
+                "mode": "ShareLock",
+                "blockers": 1
+              }
+            ]
+          },
+          {
+            "sample": 12,
+            "active_updates": 2,
+            "waits": [
+              {
+                "wait_type": "Lock",
+                "event": "transactionid",
+                "lock_type": "transactionid",
+                "mode": "ShareLock",
+                "blockers": 1
+              },
+              {
+                "wait_type": "Lock",
+                "event": "transactionid",
+                "lock_type": "transactionid",
+                "mode": "ShareLock",
+                "blockers": 1
+              }
+            ]
+          },
+          {
+            "sample": 13,
+            "active_updates": 5,
+            "waits": [
+              {
+                "wait_type": "Lock",
+                "event": "transactionid",
+                "lock_type": "transactionid",
+                "mode": "ShareLock",
+                "blockers": 1
+              },
+              {
+                "wait_type": "Lock",
+                "event": "transactionid",
+                "lock_type": "transactionid",
+                "mode": "ShareLock",
+                "blockers": 1
+              },
+              {
+                "wait_type": "Lock",
+                "event": "transactionid",
+                "lock_type": "transactionid",
+                "mode": "ShareLock",
+                "blockers": 1
+              }
+            ]
+          },
+          {
+            "sample": 14,
+            "active_updates": 6,
+            "waits": [
+              {
+                "wait_type": "Lock",
+                "event": "transactionid",
+                "lock_type": "transactionid",
+                "mode": "ShareLock",
+                "blockers": 1
+              },
+              {
+                "wait_type": "Lock",
+                "event": "transactionid",
+                "lock_type": "transactionid",
+                "mode": "ShareLock",
+                "blockers": 1
+              },
+              {
+                "wait_type": "Lock",
+                "event": "transactionid",
+                "lock_type": "transactionid",
+                "mode": "ShareLock",
+                "blockers": 1
+              },
+              {
+                "wait_type": "Lock",
+                "event": "transactionid",
+                "lock_type": "transactionid",
+                "mode": "ShareLock",
+                "blockers": 1
+              },
+              {
+                "wait_type": "Lock",
+                "event": "tuple",
+                "lock_type": "tuple",
+                "mode": "ExclusiveLock",
+                "blockers": 1
+              },
+              {
+                "wait_type": "Lock",
+                "event": "transactionid",
+                "lock_type": "transactionid",
+                "mode": "ShareLock",
+                "blockers": 1
+              }
+            ]
+          },
+          {
+            "sample": 15,
+            "active_updates": 5,
+            "waits": [
+              {
+                "wait_type": "Lock",
+                "event": "tuple",
+                "lock_type": "transactionid",
+                "mode": "ShareLock",
+                "blockers": 1
+              },
+              {
+                "wait_type": "Lock",
+                "event": "tuple",
+                "lock_type": "tuple",
+                "mode": "ExclusiveLock",
+                "blockers": 1
+              },
+              {
+                "wait_type": "Lock",
+                "event": "tuple",
+                "lock_type": "tuple",
+                "mode": "ExclusiveLock",
+                "blockers": 2
+              },
+              {
+                "wait_type": "Lock",
+                "event": "tuple",
+                "lock_type": null,
+                "mode": null,
+                "blockers": 0
+              }
+            ]
+          },
+          {
+            "sample": 16,
+            "active_updates": 3,
+            "waits": [
+              {
+                "wait_type": "Lock",
+                "event": "transactionid",
+                "lock_type": "transactionid",
+                "mode": "ShareLock",
+                "blockers": 1
+              },
+              {
+                "wait_type": "Lock",
+                "event": "transactionid",
+                "lock_type": "transactionid",
+                "mode": "ShareLock",
+                "blockers": 1
+              },
+              {
+                "wait_type": "Lock",
+                "event": "transactionid",
+                "lock_type": "transactionid",
+                "mode": "ShareLock",
+                "blockers": 1
+              }
+            ]
+          },
+          {
+            "sample": 17,
+            "active_updates": 2,
+            "waits": [
+              {
+                "wait_type": "Lock",
+                "event": "transactionid",
+                "lock_type": "transactionid",
+                "mode": "ShareLock",
+                "blockers": 1
+              },
+              {
+                "wait_type": "Lock",
+                "event": "transactionid",
+                "lock_type": "transactionid",
+                "mode": "ShareLock",
+                "blockers": 1
+              }
+            ]
+          },
+          {
+            "sample": 18,
+            "active_updates": 1,
+            "waits": [
+              {
+                "wait_type": "Lock",
+                "event": "transactionid",
+                "lock_type": "transactionid",
+                "mode": "ShareLock",
+                "blockers": 1
+              }
+            ]
+          }
+        ]
+      },
+      "initial_stock": 30,
+      "final_stock": 20,
+      "orders": 10,
+      "lines": 10,
+      "units": 10,
+      "price_snapshots_match": true,
+      "consistent": true
+    }
+  ],
+  "final_totals": [
+    61,
+    61
+  ]
+}

@@ -1,0 +1,30 @@
+name: Catalog CI
+
+on:
+  pull_request:
+    branches: [develop]
+  push:
+    branches: [develop]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Tests, build, and smoke
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out code
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - name: Build, test, and verify disposable deployment
+        shell: bash
+        run: |
+          export POSTGRES_PASSWORD="$(openssl rand -hex 24)"
+          trap 'docker compose down --volumes' EXIT
+          docker compose up --build --detach --wait app
+          docker compose run --build --rm tests
+          docker compose exec -T app python -m backend.seed --seed 5250 --count 40
+          docker compose exec -T app python scripts/smoke.py
