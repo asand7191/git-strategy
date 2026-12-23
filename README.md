@@ -43,3 +43,7 @@ Pytest creates and removes an isolated PostgreSQL schema for each integration ca
 - [Architecture](docs/architecture.md), [data model](docs/data-model.md), and [decision records](docs/decisions/README.md)
 - [Git strategy and M3 account plan](docs/git-strategy.md), [roadmap](docs/roadmap.md), and [engineering instructions](AGENTS.md)
 - [Experiment protocols](docs/experimental-methodology.md), [evidence register](docs/evidence/README.md), and [M2 verification](docs/evidence/m2/README.md)
+
+## Capstone-style project documentation
+
+See the [capstone dossier](docs/capstone/README.md) for the project question, requirements, architecture, ethics, evaluation plan and reflection. Documentation only; existing assessed work and milestone requirements remain authoritative.
